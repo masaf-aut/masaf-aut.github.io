@@ -137,11 +137,11 @@ img{max-width:100%;height:auto}
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,40px);width:100%;margin-top:clamp(40px,6vw,70px)}
 .panel{position:relative;border-radius:20px;border:1.5px solid var(--line);background:linear-gradient(180deg,rgba(60,72,128,.42),rgba(20,26,60,.6));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 40px rgba(0,0,0,.3);padding:20px 22px 22px;min-height:250px}
 .panel{--fw:clamp(170px,17vw,235px)}
-.panel .fig{position:absolute;bottom:0;width:var(--fw);height:auto;pointer-events:none}
+.panel .fig{position:absolute;bottom:0;width:calc(var(--fw) - 18px);height:auto;pointer-events:none}
 .panel.lit{padding-right:calc(var(--fw) - 6px)}
-.panel.lit .fig{right:-14px}
+.panel.lit .fig{right:0;border-bottom-right-radius:18px}
 .panel.ie{padding-left:calc(var(--fw) - 6px)}
-.panel.ie .fig{left:-10px}
+.panel.ie .fig{left:0;border-bottom-left-radius:18px}
 .panel h3{font:700 clamp(18px,1.9vw,24px)/2 var(--nast);margin:calc(-1*var(--pad)) 0 calc(4px - var(--pad))}
 .panel p{margin:0 0 8px;font-size:15.5px;line-height:1.95;color:#ece6da}
 .panel .adv{color:#f6e3ae}
@@ -149,7 +149,7 @@ img{max-width:100%;height:auto}
   .duo{grid-template-columns:minmax(0,1fr);row-gap:28px;margin-top:28px}
   /* phone: figure sits top-left, the heading and text wrap beside it and run full width below */
   .panel{display:flow-root;padding:16px 16px 12px!important;min-height:0}
-  .panel.lit .fig,.panel.ie .fig{position:static;float:left;width:clamp(128px,37vw,170px);margin:-38px 8px 0 -14px;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+  .panel.lit .fig,.panel.ie .fig{position:static;float:left;width:clamp(128px,37vw,170px);margin:-36px 12px 0 -12px;border-radius:0;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
   /* its own block, so a long label wraps beside the figure instead of dropping below it */
   .panel.ie h3+p{display:flow-root}
   .panel .chip{line-height:1.6;border-radius:16px}
@@ -265,13 +265,13 @@ dialog h2{font-size:18px;margin:0 0 10px}
     <a class="src" id="rSrc" href="https://ganjoor.net/hafez" target="_blank" rel="noopener">این غزل در گنجور</a>
     <div class="duo">
       <article class="panel lit">
-        <img class="fig" src="assets/hafez-poet.webp" alt="" width="640" height="640">
+        <img class="fig" src="assets/hafez-poet.webp" alt="" width="694" height="760">
         <h3 class="gold">تعبیر و تفسیر ادبی</h3>
         <p id="rTabir"></p>
         <p class="adv" id="rAdv"></p>
       </article>
       <article class="panel ie">
-        <img class="fig" src="assets/hafez-engineer.webp" alt="" width="640" height="640">
+        <img class="fig" src="assets/hafez-engineer.webp" alt="" width="669" height="760">
         <h3 class="gold">به زبان مهندسی صنایع</h3>
         <p><span class="chip" id="rLens"></span></p>
         <p id="rIe"></p>
@@ -416,7 +416,7 @@ dialog h2{font-size:18px;margin:0 0 10px}
   /* ---------- 2 · categories ---------- */
   $('#cats').innerHTML = D.cats.map(c => `
     <button type="button" class="card" data-id="${esc(c.id)}" aria-pressed="false">
-      <img src="${esc(c.icon)}" alt="" width="360" height="360">
+      <img src="${esc(c.icon)}" alt="" width="480" height="360">
       <b>${esc(c.num)}. ${esc(c.name)}</b>
       <q>${esc(c.quote)}</q>
       <small>${esc(c.sub)}</small>
@@ -589,9 +589,16 @@ dialog h2{font-size:18px;margin:0 0 10px}
     x.textAlign = 'center';
     // literary + industrial engineering
     let y = sy + tH + mH + bH + 70;
+    // the figures are cut at the waist: let the foot fade into the sky
+    const fadeFoot = im => {
+      const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+      const g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'destination-in';
+      const m = g.createLinearGradient(0, 0, 0, c.height); m.addColorStop(.8, '#000'); m.addColorStop(1, 'transparent');
+      g.fillStyle = m; g.fillRect(0, 0, c.width, c.height); return c;
+    };
     const section = (title, body, maxLines, fig, left) => {
       const tx = left ? 330 : 70, tw = Wd - 400;
-      if (fig) { const fw = 250, fh = fw * fig.height / fig.width; x.drawImage(fig, left ? 40 : Wd - 40 - fw, y - 40, fw, fh); }
+      if (fig) { const fw = 250, fh = fw * fig.height / fig.width; x.drawImage(fadeFoot(fig), left ? 40 : Wd - 40 - fw, y - 50, fw, fh); }
       x.textAlign = 'right';
       x.fillStyle = gold(y - 50, y); x.font = '700 40px "Noto Nastaliq Urdu", Vazirmatn, serif';
       x.fillText(title, tx + tw, y);
